@@ -46,9 +46,8 @@ export function AssetSidebar(props: AssetSidebarProps) {
   }, [props.assets]);
 
   useEffect(() => {
-    // persist pins
-    localStorage.setItem('flagships.pins', JSON.stringify(pinnedIds));
-  }, []); // intentionally simple
+  localStorage.setItem('flagships.pins', JSON.stringify(pinnedIds));
+}, [pinnedIds]);
 
   useEffect(() => {
     const q = query.trim();
@@ -74,13 +73,13 @@ export function AssetSidebar(props: AssetSidebarProps) {
       setVisibleAssets(next);
       setLoading(false);
     }, 150);
-  }, [query, onlyPinned, sort]); // intentionally minimal deps
+  }, [query, onlyPinned, sort, pinnedIds, props.assets]);
 
   const sorted = useMemo(() => {
     if (sort === 'title') {
-      return visibleAssets.sort((a, b) => a.title.localeCompare(b.title));
+      return [...visibleAssets].sort((a, b) => a.title.localeCompare(b.title));
     }
-    return visibleAssets.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
+    return [...visibleAssets].sort((a, b) => b.updatedAtMs - a.updatedAtMs);
   }, [visibleAssets, sort]);
 
   return (
@@ -121,13 +120,13 @@ export function AssetSidebar(props: AssetSidebarProps) {
       </div>
 
       <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {sorted.map((asset, idx) => {
+        {sorted.map((asset) => {
           const isSelected = props.selectedId === asset.id;
           const isPinned = !!pinnedIds[asset.id];
 
           return (
             <div
-              key={idx}
+              key={asset.id}
               onClick={() => props.onSelect(asset.id)}
               style={{
                 display: 'flex',
@@ -151,7 +150,8 @@ export function AssetSidebar(props: AssetSidebarProps) {
 
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <span
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.stopPropagation();
                     setPinnedIds({ ...pinnedIds, [asset.id]: !isPinned });
                   }}
                   style={{
